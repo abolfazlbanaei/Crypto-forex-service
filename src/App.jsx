@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import HomePage from './components/template/HomePage'
 
 function App() {
 
   return (
-    <h1>Crypto app</h1>
+    <HomePage />
   )
 }
 
