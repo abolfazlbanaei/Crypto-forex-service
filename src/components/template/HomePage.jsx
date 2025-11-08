@@ -1,19 +1,43 @@
 import { useEffect, useState } from "react";
 import TableCoin from "../modules/Tablecoin";
+import { getCoinList } from "../services/cryptoApi";
+import Pagination from "../modules/Pagination";
+import Search from "../modules/search";
+import ChartPrice from "../modules/ChartPrice";
 
 function HomePage() {
   const [coins, setCoins] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [currency, setCurrency] = useState("usd");
+  const [chart, setChart] = useState(null);
+
   useEffect(() => {
-    fetch(
-      "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=20&page=1&x_cg_demo_api_key=CG-Nu8Fm47NEf4uakMdsMAcZGLT"
-    )
-      .then((res) => res.json())
-      .then((json) => setCoins(json));
-  }, []);
+    setIsLoading(true);
+    const getData = async () => {
+      try {
+        const res = await fetch(getCoinList(page, currency));
+        const json = await res.json();
+        setCoins(json);
+        setIsLoading(false);
+      } catch (error) {
+        console.log(error);
+      }
+    };
+    getData();
+  }, [page, currency]);
 
   return (
     <div>
-      <TableCoin coins={coins} />
+      <Search currency={currency} setCurrency={setCurrency} />
+      <TableCoin
+        coins={coins}
+        isLoading={isLoading}
+        currency={currency}
+        setChart={setChart}
+      />
+      <Pagination page={page} setPage={setPage} />
+      {!!chart && <ChartPrice chart={chart} setChart={setChart} />}
     </div>
   );
 }
